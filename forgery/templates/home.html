@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Siamese Signature Verifier</title>
+</head>
+<body>
+    <h1>Upload Signatures for Verification</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label><strong>Original Signature (Real):</strong></label><br>
+        <input type="file" name="original_signature" required><br><br>
+
+        <label><strong>Signature from Cheque:</strong></label><br>
+        <input type="file" name="cheque_signature" required><br><br>
+
+        <button type="submit">Compare Signatures</button>
+    </form>
+
+    {% if similarity %}
+        <hr>
+        <h3>Match Score: {{ similarity }}%</h3>
+        <h3>Result: {{ final_result }}</h3>
+
+        <h4>Uploaded Signatures:</h4>
+        <div style="display: flex; gap: 40px;">
+            <div>
+                <p><strong>Original Signature:</strong></p>
+                <img src="{{ original_preview }}" width="220">
+            </div>
+            <div>
+                <p><strong>Cheque Signature:</strong></p>
+                <img src="{{ cheque_preview }}" width="220">
+            </div>
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <hr>
+        <p style="color:red;"><strong>{{ error }}</strong></p>
+    {% endif %}
+</body>
+</html>
