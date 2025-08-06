@@ -1,43 +1,74 @@
+{% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Siamese Signature Verifier</title>
+  <meta charset="UTF-8">
+  <title>Siamese Signature Verifier</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-    <h1>Upload Signatures for Verification</h1>
+  <button class="toggle-btn" onclick="toggleDarkMode()">🌓</button>
 
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-        <label><strong>Original Signature (Real):</strong></label><br>
-        <input type="file" name="original_signature" required><br><br>
+  <div class="sidebar">
+    <h2><i class="fas fa-signature"></i> Verifier</h2>
+    <a href="#" class="active" onclick="switchTab(event, 'upload')"><i class="fas fa-upload"></i> Upload</a>
+    <a href="#" onclick="switchTab(event, 'result')"><i class="fas fa-check-circle"></i> Result</a>
+    <a href="#" onclick="switchTab(event, 'about')"><i class="fas fa-info-circle"></i> About</a>
+  </div>
 
-        <label><strong>Signature from Cheque:</strong></label><br>
-        <input type="file" name="cheque_signature" required><br><br>
+  <div class="main">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(event, 'upload')"><i class="fas fa-upload"></i> Upload</button>
+      <button class="tab-btn" onclick="switchTab(event, 'result')"><i class="fas fa-check-circle"></i> Result</button>
+      <button class="tab-btn" onclick="switchTab(event, 'about')"><i class="fas fa-info-circle"></i> About</button>
+    </div>
 
-        <button type="submit">Compare Signatures</button>
-    </form>
+    <div id="upload" class="tab-content active">
+      <div class="form-box">
+        <form method="POST" enctype="multipart/form-data" onsubmit="return validateForm()">
+          {% csrf_token %}
+          <label>Original Signature</label>
+          <input type="file" name="original_signature" id="original_signature" accept="image/*" required>
 
-    {% if similarity %}
-        <hr>
-        <h3>Match Score: {{ similarity }}%</h3>
-        <h3>Result: {{ final_result }}</h3>
+          <label>Signature from Cheque</label>
+          <input type="file" name="cheque_signature" id="cheque_signature" accept="image/*" required>
 
-        <h4>Uploaded Signatures:</h4>
-        <div style="display: flex; gap: 40px;">
-            <div>
-                <p><strong>Original Signature:</strong></p>
-                <img src="{{ original_preview }}" width="220">
-            </div>
-            <div>
-                <p><strong>Cheque Signature:</strong></p>
-                <img src="{{ cheque_preview }}" width="220">
-            </div>
-        </div>
-    {% endif %}
+          <button type="submit"><i class="fas fa-search"></i> Compare</button>
+        </form>
+      </div>
+    </div>
 
-    {% if error %}
-        <hr>
-        <p style="color:red;"><strong>{{ error }}</strong></p>
-    {% endif %}
+    <div id="result" class="tab-content">
+      <div class="result-box">
+        {% if similarity %}
+          <h3>Match Score: {{ similarity }}% <span class="badge">{{ final_result }}</span></h3>
+          <img src="{{ original_preview }}" width="220">
+          <img src="{{ cheque_preview }}" width="220">
+        {% elif error %}
+          <p style="color:red;"><strong>{{ error }}</strong></p>
+        {% else %}
+          <p>Upload signatures to see the result here.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div id="about" class="tab-content">
+      <div class="about-box">
+        <h3><i class="fas fa-info-circle"></i> About This Project</h3>
+        <p>This is a deep learning-powered signature verification system using Siamese networks. Upload two signatures to verify authenticity.</p>
+        <p>Built with Django, TensorFlow, OpenCV, and HTML/CSS UI enhancements.</p>
+      </div>
+    </div>
+
+    <footer>
+      <hr>
+      <p>🔒 Siamese Signature Verifier — <strong>Developed by Ashutosh Swarnakar</strong> 💻</p>
+    </footer>
+  </div>
+
+  <script src="{% static 'js/script.js' %}"></script>
 </body>
 </html>
